@@ -512,6 +512,7 @@ addEventListener('error',function(e){if(e.target&&e.target.src)s('파일 '+e.tar
 <script>var _a, _b, _c;
 const $ = (i) => document.getElementById(i);
 const LOG = [
+  ["4.1", "2026년 12월 26일", "더 잘 만나기", ["와이파이가 서로 달라도 방에 들어갈 수 있게 길을 하나 더 만들었어요", "오래된 기기에서도 열려요"]],
   ["4.0", "2026년 12월 26일", "다 같이 하기", ["기기 네 대까지 방 번호로 만날 수 있어요", "캐릭터 네 가지와 이름표가 생겼어요", "대왕 눈사람이 가진 열쇠를 힘을 합쳐 되찾아요", "발판 두 개를 동시에 밟으면 모두 능력을 얻어요", "친구 머리를 밟으면 높이 뛰어요", "안녕과 하트로 인사하고 눈싸움도 할 수 있어요"]],
   ["3.0", "2026년 12월 26일", "보물찾기 대작전", ["할 때마다 친구, 아이템, 보물상자 위치가 바뀌어요", "종이 친구 셋을 이기면 친구가 되어 따라다녀요", "번개 슈퍼 점프, 번개 달리기, 거인 변신, 모래시계가 생겼어요", "눈덩이를 던져 몬스터를 얼릴 수 있어요", "깜짝 선물상자와 보물 여섯 가지, 보물 모자가 생겼어요", "깰 때마다 단계가 올라가요"]],
   ["2.0", "2026년 12월 26일", "우리 집 전체", ["거실, 부엌, 안방, 옷방, 장난감 방까지 집 안 어디든 갈 수 있어요", "직접 그리고 오린 종이 친구 셋이 나와요", "로봇청소기를 타고, 침대와 소파에서 뛰어요", "지도와 이어하기가 생겼어요"]],
@@ -1903,6 +1904,10 @@ else {
       }
     }
     for (const k in pow) if (pow[k] > 0 && (pow[k] -= d) <= 0) sfx("thud");
+    if (!party && net.on && !net.guest && peers.size && count() === 5 && (boss.done || !team()) && Math.hypot(P.x - CH[0], P.z - CH[1]) < 4.5) {
+      const ds = [...peers.values()].map((q) => [Math.hypot(q.x - CH[0], q.z - CH[1]), Math.abs(q.y - CH[2])]);
+      if (ds.every((d2) => d2[0] < 4.5) && ds.some((d2) => d2[0] < 2 && d2[1] < 1.6)) finish2();
+    }
     if (!party && Math.hypot(P.x - CH[0], P.z - CH[1]) < 2 && Math.abs(P.y - CH[2]) < 1.6) {
       const n = 5 - count(), far_ = [...peers.values()].filter((q) => Math.hypot(q.x - CH[0], q.z - CH[1]) > 4.5).length;
       if (n === 0 && team() && !boss.done) {
@@ -2350,7 +2355,7 @@ else {
     o.m.position.set(num(b[0]), num(b[1]), num(b[2]));
     o.v.set(num(b[3]), num(b[4]), num(b[5]));
   }, leave2 = function() {
-    var _a2;
+    var _a2, _b2;
     clearInterval(net.tm);
     net.on = net.guest = net.ready = false;
     for (const id of [...peers.keys()]) {
@@ -2359,9 +2364,19 @@ else {
       peers.delete(id);
     }
     for (const k in own) own[k] = "solo";
+    const cs = [...net.cons.values()];
     net.cons.clear();
+    for (const c of cs) try {
+      c.close();
+    } catch (e) {
+    }
     try {
-      (_a2 = net.peer) == null ? void 0 : _a2.destroy();
+      (_a2 = net.rl) == null ? void 0 : _a2.close();
+    } catch (e) {
+    }
+    net.rl = null;
+    try {
+      (_b2 = net.peer) == null ? void 0 : _b2.destroy();
     } catch (e) {
     }
     net.peer = null;
@@ -2374,67 +2389,258 @@ else {
     const n = performance.now();
     if (net.guest) {
       if (net.ready) net.send({ e: "p", p: mine() });
-      if (net.ready && n - net.last > 9e3) {
+      if (net.ready && n - net.last > 15e3) {
         leave2();
         say2("방장과 연결이 끊겼어요. 혼자 계속할 수 있어요", 5);
       }
     } else {
-      for (const [id, q] of peers) if (n - q.seen > 12e3) {
+      for (const [id, q] of peers) if (n - q.seen > 15e3) {
         (_a2 = net.cons.get(id)) == null ? void 0 : _a2.close();
         net.cons.delete(id);
         dropPeer2(id);
       }
       if (net.cons.size) net.send(snap());
     }
-  }, start_2 = function(peer) {
+  }, awake2 = function() {
     var _a2;
-    net.peer = peer;
-    clearInterval(net.tm);
-    net.tm = setInterval(tick_2, 66);
     try {
       (_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen").catch(() => {
       });
     } catch (e) {
     }
+  }, start_2 = function(peer, rl) {
+    net.peer = peer;
+    net.rl = rl;
+    clearInterval(net.tm);
+    net.tm = setInterval(tick_2, 66);
+    awake2();
   }, busy2 = function(s) {
     $("merr").textContent = s;
     $("mk").disabled = $("jn").disabled = true;
+  }, mq2 = function(url, topic, got, up) {
+    let ws, dead = false, ok = false, buf = new Uint8Array(0), pg = 0;
+    const en = new TextEncoder(), de = new TextDecoder(), st = (x) => {
+      const b = en.encode(x);
+      return [b.length >> 8, b.length & 255, ...b];
+    };
+    const pk = (h, b) => {
+      let n = b.length;
+      const l = [];
+      do {
+        let d = n % 128;
+        n = n >> 7;
+        if (n) d |= 128;
+        l.push(d);
+      } while (n);
+      const o = new Uint8Array(1 + l.length + b.length);
+      o[0] = h;
+      o.set(l, 1);
+      o.set(b, 1 + l.length);
+      if (ws && ws.readyState === 1) ws.send(o);
+    };
+    const open = () => {
+      if (dead) return;
+      ok = false;
+      buf = new Uint8Array(0);
+      let w;
+      try {
+        w = ws = new WebSocket(url, "mqtt");
+      } catch (e) {
+        return;
+      }
+      w.binaryType = "arraybuffer";
+      w.onopen = () => pk(16, [...st("MQTT"), 4, 2, 0, 40, ...st("bh" + rid())]);
+      w.onclose = () => {
+        ok = false;
+        if (!dead && w === ws) setTimeout(open, 2e3);
+      };
+      w.onmessage = (e) => {
+        const a = new Uint8Array(e.data), b = new Uint8Array(buf.length + a.length);
+        b.set(buf);
+        b.set(a, buf.length);
+        buf = b;
+        for (; ; ) {
+          let n = 0, m = 1, p = 1, d;
+          if (buf.length < 2) return;
+          do {
+            if (p >= buf.length) return;
+            d = buf[p++];
+            n += (d & 127) * m;
+            m *= 128;
+          } while (d & 128 && p < 5);
+          if (buf.length < p + n) return;
+          const ty = buf[0] >> 4, b2 = buf.slice(p, p + n);
+          buf = buf.slice(p + n);
+          if (ty === 2) pk(130, [0, 1, ...st(topic), 0]);
+          else if (ty === 9) {
+            ok = true;
+            up && up();
+          } else if (ty === 3) {
+            let o;
+            try {
+              o = JSON.parse(de.decode(b2.slice(2 + (b2[0] << 8 | b2[1]))));
+            } catch (e2) {
+              continue;
+            }
+            if (o && typeof o === "object") got(o);
+          }
+        }
+      };
+    };
+    open();
+    pg = setInterval(() => pk(192, []), 15e3);
+    return { ok: () => ok, pub(t2, o) {
+      if (!ok) return;
+      const a = st(t2), b = en.encode(JSON.stringify(o)), q = new Uint8Array(a.length + b.length);
+      q.set(a);
+      q.set(b, a.length);
+      pk(48, q);
+    }, close() {
+      dead = true;
+      clearInterval(pg);
+      try {
+        ws.close();
+      } catch (e) {
+      }
+    }, kick() {
+      if (!dead && ws && ws.readyState > 1) open();
+    } };
+  }, rcon2 = function(peer, out, bye) {
+    const h = {};
+    let k = 0;
+    const c = { peer, open: true, on(e, f) {
+      h[e] = f;
+    }, fire(e, m) {
+      if (h[e]) h[e](m);
+    }, send(o) {
+      if (c.open && !((o.e === "s" || o.e === "p") && ++k % 2)) out({ m: o });
+    }, end() {
+      if (c.open) {
+        c.open = false;
+        c.fire("close");
+      }
+    }, close() {
+      if (c.open) {
+        out({ x: 1 });
+        c.end();
+        if (bye) bye();
+      }
+    } };
+    return c;
+  }, hostRelay2 = function(code, conn) {
+    const B2 = "bora-house-7k3q/" + code + "/", cs = /* @__PURE__ */ new Map();
+    const L = RURL.map((u, i) => mq2(u, B2 + "h", (d) => {
+      const f = String(d.f);
+      if (!/^[a-z0-9]{10}$/.test(f)) return;
+      let c = cs.get(f);
+      if (d.hi) {
+        if (!c && cs.size < 12) {
+          c = rcon2(f, (o) => L[i].pub(B2 + f, o), () => cs.delete(f));
+          cs.set(f, c);
+          conn(c);
+        }
+      } else if (c) {
+        if (d.x) {
+          cs.delete(f);
+          c.end();
+        } else c.fire("data", d.m);
+      }
+    }));
+    return { ok: () => L.some((l) => l.ok()), kick() {
+      L.forEach((l) => l.kick());
+    }, close() {
+      L.forEach((l) => l.close());
+    } };
+  }, joinRelay2 = function(code, conn) {
+    const B2 = "bora-house-7k3q/" + code + "/", f = rid();
+    let c = null;
+    const L = RURL.map((u, i) => mq2(u, B2 + f, (d) => {
+      if (!c) {
+        if (d.x) return;
+        c = rcon2(f, (o) => L[i].pub(B2 + "h", { f, ...o }));
+        L.forEach((l, j) => {
+          if (j !== i) l.close();
+        });
+        conn(c);
+        if (!c.open) return;
+      }
+      if (d.x) c.end();
+      else c.fire("data", d.m);
+    }, () => {
+      if (!c) L[i].pub(B2 + "h", { f, hi: 1 });
+    }));
+    const iv = setInterval(() => {
+      if (c) return clearInterval(iv);
+      L.forEach((l) => l.pub(B2 + "h", { f, hi: 1 }));
+    }, 1500);
+    return { ok: () => L.some((l) => l.ok()), kick() {
+      L.forEach((l) => l.kick());
+    }, close() {
+      clearInterval(iv);
+      if (c) c.close();
+      L.forEach((l) => l.close());
+    } };
   }, makeRoom2 = function(n = 0) {
     busy2("방을 만드는 중…");
     const code = String(1e3 + Math.random() * 9e3 | 0), p = new Peer(PRE + code, window.PEER_OPT || {});
-    let ok = false;
-    p.on("open", () => {
+    let ok = false, off = false;
+    const conn = (c) => {
+      if (!ok || off) return c.close();
+      if (net.cons.size >= 3) {
+        c.send({ e: "full" });
+        setTimeout(() => c.close(), 500);
+        return;
+      }
+      const id = "g" + c.peer.slice(-10);
+      net.cons.set(id, c);
+      c.on("data", (m) => hostGot2(id, m));
+      c.on("close", () => {
+        if (net.cons.get(id) === c) {
+          net.cons.delete(id);
+          dropPeer2(id);
+        }
+      });
+      c.send({ e: "you", id });
+      c.send(init());
+    }, rl = hostRelay2(code, conn);
+    const done = () => {
+      if (ok || off) return;
       ok = true;
+      clearInterval(iv);
       net.id = "host";
       net.code = code;
       net.on = true;
       net.guest = false;
       $("multi").hidden = true;
       go2(null);
-      start_2(p);
+      start_2(p, rl);
       badge2();
       $("merr").textContent = "";
       $("mk").disabled = $("jn").disabled = false;
       say2("방 번호는 ".concat(code, "! 가족에게 알려 주자"), 9);
-    });
-    p.on("connection", (c) => {
-      c.on("open", () => {
-        if (net.cons.size >= 3) {
-          c.send({ e: "full" });
-          setTimeout(() => c.close(), 500);
-          return;
-        }
-        const id = "g" + c.peer.slice(-10);
-        net.cons.set(id, c);
-        c.send({ e: "you", id });
-        c.send(init());
-        c.on("data", (m) => hostGot2(id, m));
-        c.on("close", () => {
-          net.cons.delete(id);
-          dropPeer2(id);
-        });
-      });
-    });
+    };
+    let w = 0, bad = false;
+    const iv = setInterval(() => {
+      w++;
+      if ((w > 8 || bad) && rl.ok()) done();
+      else if (w > 24) {
+        off = true;
+        clearInterval(iv);
+        rl.close();
+        p.destroy();
+        fail("방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.");
+      }
+    }, 500);
+    net.stop = () => {
+      if (!ok) {
+        off = true;
+        clearInterval(iv);
+        rl.close();
+        p.destroy();
+      }
+    };
+    p.on("open", done);
+    p.on("connection", (c) => c.on("open", () => conn(c)));
     p.on("disconnected", () => {
       if (net.peer === p && !p.destroyed) setTimeout(() => {
         try {
@@ -2444,10 +2650,14 @@ else {
       }, 1500);
     });
     p.on("error", (e) => {
-      if (ok) return;
-      p.destroy();
-      if (e.type === "unavailable-id" && n < 5) makeRoom2(n + 1);
-      else fail("방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.");
+      if (ok || off) return;
+      if (e.type === "unavailable-id" && n < 5) {
+        off = true;
+        clearInterval(iv);
+        rl.close();
+        p.destroy();
+        makeRoom2(n + 1);
+      } else bad = true;
     });
   }, joinRoom2 = function(code) {
     if (!/^\d{4}$/.test(code)) {
@@ -2456,26 +2666,23 @@ else {
     }
     busy2("방을 찾는 중…");
     const p = new Peer(void 0, window.PEER_OPT || {});
-    let ok = false;
-    const tm = setTimeout(() => {
-      if (!ok) {
-        p.destroy();
-        fail("방에 들어가지 못했어요. 같은 와이파이인지 확인하고 다시 해 보세요.");
+    let ok = false, off = false, rl = null, none = false, w = 0;
+    const use = (c, r) => {
+      if (ok || off) return c.close();
+      ok = true;
+      clearInterval(iv);
+      if (r) p.destroy();
+      else if (rl) {
+        rl.close();
+        rl = null;
       }
-    }, 15e3);
-    p.on("open", () => {
-      const c = p.connect(PRE + code, { reliable: true });
-      c.on("open", () => {
-        ok = true;
-        clearTimeout(tm);
-        net.cons.set("host", c);
-        net.code = code;
-        net.on = net.guest = true;
-        net.last = performance.now();
-        start_2(p);
-        $("merr").textContent = "";
-        $("mk").disabled = $("jn").disabled = false;
-      });
+      net.cons.set("host", c);
+      net.code = code;
+      net.on = net.guest = true;
+      net.last = performance.now();
+      start_2(r ? null : p, rl);
+      $("merr").textContent = "";
+      $("mk").disabled = $("jn").disabled = false;
       c.on("data", (m) => {
         if ((m == null ? void 0 : m.e) === "you") {
           net.id = String(m.id);
@@ -2485,17 +2692,42 @@ else {
         guestGot2(m);
       });
       c.on("close", () => {
-        if (net.peer === p) {
+        if (net.cons.get("host") === c) {
           leave2();
           say2("방이 닫혔어요. 혼자 계속할 수 있어요", 5);
         }
       });
+    };
+    const alt = () => {
+      if (!rl && !ok && !off) rl = joinRelay2(code, (c) => use(c, true));
+    }, stop = () => {
+      off = true;
+      clearInterval(iv);
+      if (rl) rl.close();
+      p.destroy();
+    };
+    const iv = setInterval(() => {
+      w++;
+      if (w === 6) {
+        alt();
+        busy2("다른 길로 연결하는 중…");
+      }
+      if (none && w > 14 || w > 44) {
+        stop();
+        fail(none || rl && rl.ok() ? "그 번호의 방이 없어요. 번호를 다시 확인하고, 방을 만든 기기에 게임 화면이 켜져 있는지 봐 주세요." : "연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.");
+      }
+    }, 500);
+    net.stop = () => {
+      if (!ok) stop();
+    };
+    p.on("open", () => {
+      const c = p.connect(PRE + code, { reliable: true });
+      c.on("open", () => use(c, false));
     });
     p.on("error", (e) => {
-      if (ok) return;
-      clearTimeout(tm);
-      p.destroy();
-      fail(e.type === "peer-unavailable" ? "그 번호의 방이 없어요. 번호를 다시 확인해 주세요." : "연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.");
+      if (ok || off) return;
+      if (e.type === "peer-unavailable") none = true;
+      alt();
     });
   }, chars2 = function() {
     $("chars").replaceChildren(...CH_.map((c, i) => {
@@ -3036,7 +3268,7 @@ else {
     requestAnimationFrame(frame2);
     hot == null ? void 0 : hot.snapshot(() => ({ on: mode === "play", s: state(), x: P.x, y: P.y, z: P.z }));
   };
-  var size = size2, tex = tex2, bx = bx2, seen_ = seen_2, wall = wall2, hang = hang2, paper3 = paper32, sign = sign2, eyes = eyes2, avatar = avatar2, setChar = setChar2, build = build2, newLayout = newLayout2, reset = reset2, save = save2, load = load2, say = say2, puff = puff2, hud = hud2, tone = tone2, audio = audio2, music = music2, pad = pad2, knock = knock2, friend = friend2, peerStep = peerStep2, step = step2, power = power2, toss = toss2, gift = gift2, balls_ = balls_2, moveItem = moveItem2, hitMon = hitMon2, hitGlue = hitGlue2, tag = tag2, emote = emote2, sendEm = sendEm2, upPeer = upPeer2, dropPeer = dropPeer2, badge = badge2, hostGot = hostGot2, guestGot = guestGot2, eaten = eaten2, ball = ball2, leave = leave2, tick_ = tick_2, start_ = start_2, busy = busy2, makeRoom = makeRoom2, joinRoom = joinRoom2, chars = chars2, both = both2, hitBoss = hitBoss2, bossEnd = bossEnd2, bossSay = bossSay2, coop = coop2, bump = bump2, finish = finish2, map = map2, draw = draw2, hatUI = hatUI2, show = show2, go = go2, more = more2, frame = frame2, boot = boot2;
+  var size = size2, tex = tex2, bx = bx2, seen_ = seen_2, wall = wall2, hang = hang2, paper3 = paper32, sign = sign2, eyes = eyes2, avatar = avatar2, setChar = setChar2, build = build2, newLayout = newLayout2, reset = reset2, save = save2, load = load2, say = say2, puff = puff2, hud = hud2, tone = tone2, audio = audio2, music = music2, pad = pad2, knock = knock2, friend = friend2, peerStep = peerStep2, step = step2, power = power2, toss = toss2, gift = gift2, balls_ = balls_2, moveItem = moveItem2, hitMon = hitMon2, hitGlue = hitGlue2, tag = tag2, emote = emote2, sendEm = sendEm2, upPeer = upPeer2, dropPeer = dropPeer2, badge = badge2, hostGot = hostGot2, guestGot = guestGot2, eaten = eaten2, ball = ball2, leave = leave2, tick_ = tick_2, awake = awake2, start_ = start_2, busy = busy2, mq = mq2, rcon = rcon2, hostRelay = hostRelay2, joinRelay = joinRelay2, makeRoom = makeRoom2, joinRoom = joinRoom2, chars = chars2, both = both2, hitBoss = hitBoss2, bossEnd = bossEnd2, bossSay = bossSay2, coop = coop2, bump = bump2, finish = finish2, map = map2, draw = draw2, hatUI = hatUI2, show = show2, go = go2, more = more2, frame = frame2, boot = boot2;
   const NAME = { duck: "노란 친구", blue: "파란 친구", tail: "번개꼬리", bunny: "뿔토끼", flower: "파랑꽃" };
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, T = THREE, PI = Math.PI, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const ren = new T.WebGLRenderer({ canvas: $("c"), antialias: true, powerPreference: "high-performance" });
@@ -3384,6 +3616,18 @@ else {
     leave2();
   };
   const PRE = "bora-house-7k3q-";
+  const RURL = window.RELAY_OPT || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"], rid = () => Array.from({ length: 10 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.random() * 36 | 0]).join("");
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !net.on) return;
+    net.last = performance.now();
+    for (const q of peers.values()) q.seen = net.last;
+    if (net.rl) net.rl.kick();
+    try {
+      if (net.peer && net.peer.disconnected && !net.peer.destroyed) net.peer.reconnect();
+    } catch (e) {
+    }
+    awake2();
+  });
   const keep = () => {
     me.n = $("nick").value.trim().slice(0, 6);
     try {
@@ -3400,7 +3644,10 @@ else {
       $("multi").hidden = false;
     };
     $("mx").onclick = () => {
+      var _a2;
+      (_a2 = net.stop) == null ? void 0 : _a2.call(net);
       leave2();
+      $("merr").textContent = "";
       $("multi").hidden = true;
     };
     $("mk").onclick = () => {
