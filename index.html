@@ -374,6 +374,13 @@ input {
   border-radius: 50%;
   border: 7px solid;
 }
+#ln {
+  align-items: center;
+}
+#ln .txt.on {
+  background: #ffd84a;
+  color: #3b2352;
+}
 #code {
   width: 7em;
   font-size: 28px;
@@ -449,6 +456,26 @@ input {
   border-radius: 22px;
   background: #0e3526dd;
 }
+@media (max-width:480px) {
+  #fr {
+    gap: 3px;
+  }
+  #fr i {
+    width: 32px;
+    border-width: 2px;
+    font-size: 16px;
+  }
+  #pw {
+    top: 52px;
+    max-width: calc(100% - 152px);
+  }
+  #pw b {
+    font-size: 15px;
+    line-height: 1.25;
+    width: fit-content;
+    padding: 4px 11px;
+  }
+}
 @media (max-width:380px) {
   #T {
     right: 134px;
@@ -495,7 +522,7 @@ input {
 <section class="ov" id="end" hidden><h1>메리 크리스마스!</h1><p id="res"></p><p id="by"></p><div class="row"><button class="go b" id="more">더 돌아다니기</button><button class="go" id="again">새 보물 찾기</button></div></section>
 <div id="multi" hidden><div><h2>다 같이 하기</h2><p>캐릭터를 고르고 이름을 적어요</p><div id="chars"></div>
 <div class="row" id="nm"><button class="txt">아빠</button><button class="txt">엄마</button></div><label for="nick">이름 <input id="nick" maxlength="6" placeholder="별명" autocomplete="off"></label>
-<button class="go" id="mk">방 만들기</button><p>또는 방 번호로 들어가기</p><div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="방 번호" autocomplete="off"><button class="go b" id="jn">들어가기</button></div><p id="merr" role="status"></p><button class="txt" id="mx">돌아가기</button></div></div>
+<div class="row" id="ln" role="group" aria-label="모험 길이"><span>모험 길이</span><button class="txt">짧게</button><button class="txt">보통</button><button class="txt">길게</button></div><button class="go" id="mk">방 만들기</button><p>또는 방 번호로 들어가기</p><div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="방 번호" autocomplete="off"><button class="go b" id="jn">들어가기</button></div><p id="merr" role="status"></p><button class="txt" id="mx">돌아가기</button></div></div>
 <div id="log" hidden><div><h2>업데이트 기록</h2><div id="loglist"></div></div><button class="go b" id="logx">닫기</button></div>
 <div id="old" hidden><button id="oldx">우리 집으로</button></div>
 <script>
@@ -509,9 +536,10 @@ addEventListener('error',function(e){if(e.target&&e.target.src)s('파일 '+e.tar
 </script>
 <script src="three.min.js"></script>
 <script src="peerjs.min.js"></script>
-<script>var _a, _b, _c;
+<script>var _a, _b, _c, _d;
 const $ = (i) => document.getElementById(i);
 const LOG = [
+  ["5.0", "2026년 12월 26일", "협동 미션", ["다 같이 할 때 친구 다섯을 모으면 협동 미션이 이어져요", "별똥별 모으기, 종 울리기, 꼬마 사슴 잡기, 눈사람 부대, 선물 배달이 섞여 나와요", "사람이 많을수록 미션 양이 늘고 종이 친구도 더 튼튼해져요", "방을 만들 때 모험 길이를 짧게, 보통, 길게 고를 수 있어요"]],
   ["4.2", "2026년 12월 26일", "화면 맞추기", ["아이패드를 돌리거나 이름을 적은 뒤에도 화면이 찌그러지지 않아요", "새 버전이 나오면 저절로 바뀌어요"]],
   ["4.1", "2026년 12월 26일", "더 잘 만나기", ["와이파이가 서로 달라도 방에 들어갈 수 있게 길을 하나 더 만들었어요", "오래된 기기에서도 열려요"]],
   ["4.0", "2026년 12월 26일", "다 같이 하기", ["기기 네 대까지 방 번호로 만날 수 있어요", "캐릭터 네 가지와 이름표가 생겼어요", "대왕 눈사람이 가진 열쇠를 힘을 합쳐 되찾아요", "발판 두 개를 동시에 밟으면 모두 능력을 얻어요", "친구 머리를 밟으면 높이 뛰어요", "안녕과 하트로 인사하고 눈싸움도 할 수 있어요"]],
@@ -1379,6 +1407,7 @@ else {
   }, reset2 = function(s) {
     var _a2;
     own = {};
+    Q = newQ();
     pd = { i: Math.random() * 5 | 0, c: 0, on: [0, 0] };
     boss = { on: 0, done: 0, x: 28, y: 0, z: 10, vy: 0, hp: 0, max: 1, inv: 0 };
     if (s == null ? void 0 : s.o) own = s.o;
@@ -1441,7 +1470,7 @@ else {
     Object.assign(blue, { x: BL[0], y: BL[2], z: BL[1], a: 0 });
     Object.keys(mon).forEach((k, i) => {
       const a = ARE[lay.ar[i]];
-      Object.assign(mon[k], { ar: a, x: (a[0] + a[1]) / 2, z: (a[2] + a[3]) / 2, y: 0, hp: 3, inv: 0, vy: 0, stun: 0 });
+      Object.assign(mon[k], { ar: a, x: (a[0] + a[1]) / 2, z: (a[2] + a[3]) / 2, y: 0, hp: 3 + (net.guest ? 0 : peers.size), inv: 0, vy: 0, stun: 0 });
     });
     glue.hp = has.duck ? 0 : 3;
     glue.w = glue.cd = 0;
@@ -1601,7 +1630,7 @@ else {
     if (!net.on) save2();
     findT = t;
     const n = count();
-    if (n === 5) say2(s + " 다섯이 모였다! 지도의 별에 보물이 있어!", 7);
+    if (n === 5) say2(s + (team() ? " 다섯이 모였다! 이제 다 같이 미션이다!" : " 다섯이 모였다! 지도의 별에 보물이 있어!"), 7);
     else {
       const a = crossed().slice(-2).map((i) => ROOMS[i][0]);
       say2("".concat(s, ' "보물은 ').concat(a[0], ", ").concat(a[1], '에는 없어!"'), 6);
@@ -1845,7 +1874,7 @@ else {
       if (has[k]) continue;
       m.inv -= d;
       m.stun -= d;
-      const fl = k === "flower", ar = m.ar, Q = net.guest ? P : nearest(m), near = Q.x > ar[0] - 2 && Q.x < ar[1] + 2 && Q.z > ar[2] - 1.5 && Q.z < ar[3] + 1.5;
+      const fl = k === "flower", ar = m.ar, Q2 = net.guest ? P : nearest(m), near = Q2.x > ar[0] - 2 && Q2.x < ar[1] + 2 && Q2.z > ar[2] - 1.5 && Q2.z < ar[3] + 1.5;
       if (net.guest) {
         const n = m.net, e = Math.min(1, d * 12);
         if (n) {
@@ -1856,8 +1885,8 @@ else {
       } else {
         let tx, tz;
         if (near && m.inv <= 0) {
-          tx = Q.x;
-          tz = Q.z;
+          tx = Q2.x;
+          tz = Q2.z;
         } else {
           tx = (ar[0] + ar[1]) / 2 + Math.cos(t * 0.7) * (ar[1] - ar[0]) * 0.4;
           tz = (ar[2] + ar[3]) / 2 + Math.sin(t * 0.7) * (ar[3] - ar[2]) * 0.4;
@@ -1890,7 +1919,7 @@ else {
             m.inv = 1.3;
             net.send({ e: "stomp", k });
           } else hitMon2(k, net.id);
-          if (l > 0) say2(l === 2 ? "꾹! 두 번 더!" : "꾹! 한 번 더!");
+          if (l > 0) say2("꾹! ".concat(["", "한", "두", "세", "네", "다섯"][l] || l, " 번 더!"));
         } else if (m.stun <= 0) knock2(P.x - m.x, P.z - m.z, "".concat(NAME[k], "다! 위에서 밟아 봐!"));
       }
     }
@@ -1919,7 +1948,7 @@ else {
       if (n === 0 && team() && !boss.done) {
         if (!(seen.ch > t)) {
           seen.ch = t + 5;
-          say2("열쇠가 없어! 거실의 대왕 눈사람을 먼저 이기자", 4);
+          say2(boss.on ? "열쇠가 없어! 거실의 대왕 눈사람을 먼저 이기자" : "열쇠가 없어! 미션을 먼저 끝내자", 4);
         }
       } else if (n === 0 && !far_) {
         if (!net.guest) finish2();
@@ -1993,6 +2022,13 @@ else {
     for (const k in mon) {
       const m = mon[k];
       if (has[k]) continue;
+      const l = Math.hypot(m.x - P.x, m.z - P.z), q2 = Math.atan2(m.x - P.x, m.z - P.z);
+      if (l < best && Math.abs(wrap(q2 - P.a)) < 0.7) {
+        best = l;
+        a = q2;
+      }
+    }
+    if (Q.on && (Q.k === "army" || Q.k === "deer")) for (const m of Q.o) {
       const l = Math.hypot(m.x - P.x, m.z - P.z), q2 = Math.atan2(m.x - P.x, m.z - P.z);
       if (l < best && Math.abs(wrap(q2 - P.a)) < 0.7) {
         best = l;
@@ -2151,6 +2187,9 @@ else {
     if (!q) {
       q = { x: num(p.x), y: num(p.y), z: num(p.z), a: 0, trail: [], em: Array.isArray(p.em) ? p.em[1] : 0 };
       peers.set(p.id, q);
+      if (net.on && !net.guest) {
+        for (const k in mon) if (!has[k] && mon[k].hp > 0) mon[k].hp = Math.min(6, mon[k].hp + 1);
+      }
       say2("".concat(n, " 등장!"));
       sfx("yay");
       badge2();
@@ -2215,6 +2254,9 @@ else {
       case "boss":
         hitBoss2(num(m.n, 1, 3));
         break;
+      case "qh":
+        qHit2(m.j | 0);
+        break;
       case "blue":
         if (!has.blue) friend2("blue", null, id);
         break;
@@ -2268,7 +2310,7 @@ else {
             b.g.visible = false;
           }
         });
-        for (const k in mon) mon[k].hp = num((_b2 = m.hp) == null ? void 0 : _b2[k], 0, 3);
+        for (const k in mon) mon[k].hp = num((_b2 = m.hp) == null ? void 0 : _b2[k], 0, 9);
         say2(party ? "방에 들어왔다!" : "방에 들어왔다! 힘을 합쳐 보물을 찾자", 4);
         badge2();
         break;
@@ -2282,7 +2324,7 @@ else {
           if (a) {
             mon[k].net = a.slice(0, 3).map((v) => num(v));
             if (!(mon[k].stun > 0.4 && a[3] <= 0)) mon[k].stun = num(a[3]);
-            mon[k].hp = num(a[4], 0, 3);
+            mon[k].hp = num(a[4], 0, 9);
           }
         }
         for (const [k, w] of m.h || []) if (FR.includes(k) && !has[k]) friend2(k, null, w);
@@ -2326,6 +2368,7 @@ else {
           boss.hp = b[5];
           boss.max = b[6] || 1;
         }
+        qNet2(m.q);
         const ids = /* @__PURE__ */ new Set();
         for (const p of m.ps || []) {
           ids.add(p == null ? void 0 : p.id);
@@ -2744,11 +2787,24 @@ else {
       b.className = i === me.c ? "on" : "";
       b.onclick = () => {
         me.c = i;
+        me.n = $("nick").value || me.n;
         chars2();
       };
       return b;
     }));
     $("nick").value = me.n;
+    [...$("ln").querySelectorAll("button")].forEach((b, i) => {
+      b.classList.toggle("on", i === qlen);
+      b.onclick = () => {
+        me.n = $("nick").value;
+        qlen = i;
+        try {
+          localStorage.setItem("bora-len", i);
+        } catch (e) {
+        }
+        chars2();
+      };
+    });
   }, both2 = function(k) {
     var _a2, _b2;
     sfx("yay");
@@ -2779,6 +2835,8 @@ else {
       g.position.set(p[0], 0, p[1]);
     });
     const all = [P, ...peers.values()];
+    if (!net.guest) qHost2(d, all);
+    qLocal2(d);
     for (const q of peers.values()) if (P.vy < -1 && Math.hypot(P.x - q.x, P.z - q.z) < 0.8 && P.y > q.y + 0.8 && P.y < q.y + 2) {
       P.vy = 15.5;
       P.g = false;
@@ -2797,7 +2855,7 @@ else {
         net.send({ e: "both", k });
         pd.c = 22;
       }
-      if (T_ && count() === 5 && !boss.done && !boss.on && !party) {
+      if (T_ && Q.done && count() === 5 && !boss.done && !boss.on && !party) {
         const n = all.length;
         Object.assign(boss, { on: 1, x: 28, z: 9, y: 5, vy: 0, max: 14 + 8 * n, hp: 14 + 8 * n });
         bossSay2();
@@ -2872,6 +2930,369 @@ else {
     P.vz = dz / n * 4;
     hitT = 0.2;
     say2(l > 0 ? l === 2 ? "쿵! 두 번 더!" : "쿵! 한 번 더!" : "뚜껑이 뻥!");
+  }, qSpot2 = function(floor, min) {
+    const u = Q.o.map((o) => [o.x, o.z, 0]);
+    let f = ITS.filter((p) => (!floor || p[2] === 0) && Math.hypot(p[0] - CH[0], p[1] - CH[1]) > 2.2 && Math.hypot(p[0] - PILE[0], p[1] - PILE[1]) > 4);
+    for (let m = min; m >= 0; m -= 2) {
+      const g = f.filter((p) => u.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > m));
+      if (g.length) return pick(g);
+    }
+    return pick(f);
+  }, qArea2 = function(o) {
+    const u = Q.o.filter((q) => q !== o).map((q) => q.ar), a = pick(ARE.filter((a2) => a2 !== o.ar && !u.includes(a2)));
+    return Object.assign(o, { ar: a, x: a[0] + Math.random() * (a[1] - a[0]), z: a[2] + Math.random() * (a[3] - a[2]), y: 0, s: 0, c: 0.7, f: Math.random() * 6 });
+  }, qSay2 = function() {
+    say2("미션 ".concat(Q.i + 1, "/").concat(Q.l, "! ").concat(QT[Q.k](Q.need)), 7);
+    sfx("clang");
+    Q.pn = Q.n;
+  }, qCheer2 = function() {
+    sfx("yay");
+    puff2(P.x, P.y + 2, P.z, ["#ffd84a", "#fff", "#8fc7ff", "#e5333f", "#7fd6a6"], 50, 7);
+    const k = pick(["jump", "run", "big"]);
+    pow[k] = PW[k][1];
+    const left = Q.l - Q.i - 1;
+    say2("미션 성공! ".concat(left > 0 ? "다음 미션까지 ".concat(left, "개 남았어") : "이제 대왕이 온다!", " 선물로 ").concat(PW[k][0], "!"), 4.5);
+  }, qBegin2 = function(n) {
+    Q.k = Q.ls[Q.i];
+    Q.n = 0;
+    Q.o = [];
+    Q.ca = [];
+    Q.need = { star: 7 * n, bell: 4, deer: 2 + n, army: 5 * n, gift: 3 * n }[Q.k];
+    const m = { star: 3 + n, bell: Math.max(2, Math.min(4, n)), deer: 1, army: Math.min(6, 2 + n), gift: Math.min(4, n) }[Q.k];
+    for (let i = 0; i < m; i++) {
+      const o = {};
+      if (Q.k === "deer" || Q.k === "army") qArea2(o);
+      else qPut(o, qSpot2(Q.k !== "star", Q.k === "star" ? 5 : 10));
+      Q.o.push(o);
+    }
+    Q.on = 1;
+    qSay2();
+  }, qHost2 = function(d, all) {
+    if (!team() || party || count() < 5 || Q.done) return;
+    const n = all.length;
+    if (!Q.ls) {
+      Q.ls = shuf(QK).slice(0, [1, 3, 5][qlen]);
+      Q.l = Q.ls.length;
+      Q.i = -1;
+      Q.cd = 6;
+    }
+    if (!Q.on) {
+      Q.cd -= d;
+      if (Q.cd <= 0) {
+        Q.i++;
+        if (Q.i >= Q.l) Q.done = 1;
+        else qBegin2(n);
+      }
+      return;
+    }
+    const sl = pow.slow > 0 ? 0.35 : 1, at = (p, o, r) => Math.hypot(p.x - o.x, p.z - o.z) < r && Math.abs(p.y - o.y) < 1.9;
+    for (const o of Q.o) o.c -= d;
+    if (Q.k === "star") for (const o of Q.o) {
+      o.e -= d;
+      if (o.c <= 0 && all.some((p) => at(p, o, 1.5))) {
+        Q.n++;
+        qPut(o, qSpot2(false, 5));
+      } else if (o.e < 0) qPut(o, qSpot2(false, 5));
+    }
+    else if (Q.k === "bell") {
+      if (Q.o.length > Math.max(2, n)) Q.o.pop();
+      for (const o of Q.o) o.s = all.some((p) => at(p, o, 1.7)) ? 5 : Math.max(0, o.s - d);
+      if (Q.o.every((o) => o.s > 0)) {
+        Q.n++;
+        if (Q.n < Q.need) {
+          const b = Q.o;
+          Q.o = [...b];
+          for (const o of b) qPut(o, qSpot2(true, 10));
+        }
+      }
+    } else if (Q.k === "gift") {
+      for (const [id, p] of [[net.id, P], ...peers]) {
+        if (!Q.ca.includes(id)) {
+          if (Math.hypot(p.x - PILE[0], p.z - PILE[1]) < 1.9 && p.y < 2) Q.ca.push(id);
+        } else {
+          const o = Q.o.find((o2) => o2.c <= 0 && at(p, o2, 1.7));
+          if (o) {
+            Q.ca = Q.ca.filter((i) => i !== id);
+            Q.n++;
+            qPut(o, qSpot2(true, 10));
+          }
+        }
+      }
+    } else for (const o of Q.o) {
+      const a = o.ar, p = nearest(o), dx = p.x - o.x, dz = p.z - o.z, l = Math.hypot(dx, dz) || 1, cx = (a[0] + a[1]) / 2 - o.x, cz = (a[2] + a[3]) / 2 - o.z, cl = Math.hypot(cx, cz) || 1;
+      o.s -= d;
+      o.f += d;
+      let vx = 0, vz = 0;
+      if (o.s <= 0) {
+        if (Q.k === "army") {
+          const nr = p.x > a[0] - 2 && p.x < a[1] + 2 && p.z > a[2] - 2 && p.z < a[3] + 2;
+          vx = (nr ? dx / l : Math.cos(o.f)) * 2.5;
+          vz = (nr ? dz / l : Math.sin(o.f)) * 2.5;
+        } else if (l < 6.5) {
+          const e = Math.min(1, cl / 4) * 0.75, w = Math.sin(o.f * 2.2) * 0.5;
+          vx = (-dx / l + cx / cl * e - dz / l * w) * 5.4;
+          vz = (-dz / l + cz / cl * e + dx / l * w) * 5.4;
+        } else {
+          vx = Math.cos(o.f * 0.8) * 2;
+          vz = Math.sin(o.f * 0.8) * 2;
+        }
+      }
+      o.x = Math.max(a[0], Math.min(a[1], o.x + vx * sl * d));
+      o.z = Math.max(a[2], Math.min(a[3], o.z + vz * sl * d));
+      o.y = lowY(o.x, o.z) + (o.s > 0 ? 0 : Math.abs(Math.sin(o.f * 7)) * 0.5);
+      if (Q.k === "deer" && o.c <= 0 && all.some((p2) => at(p2, o, 1.35))) {
+        Q.n++;
+        qArea2(o);
+      }
+    }
+    if (Q.n >= Q.need) {
+      Q.n = Q.need;
+      Q.on = 0;
+      Q.ca = [];
+      Q.cd = 6;
+      qCheer2();
+    }
+  }, qHit2 = function(j) {
+    const o = Q.o[j];
+    if (!o || !Q.on || o.c > 0) return;
+    if (Q.k === "army") {
+      Q.n++;
+      qArea2(o);
+    } else if (Q.k === "deer") {
+      o.s = 2.4;
+      o.c = 0.3;
+    }
+  }, qLocal2 = function(d) {
+    if (!Q.on) return;
+    if (net.guest) for (const o of Q.o) {
+      if (!o.t) continue;
+      const e = Math.min(1, d * 12);
+      if (Math.hypot(o.t[0] - o.x, o.t[1] - o.z) > 4) {
+        o.x = o.t[0];
+        o.z = o.t[1];
+        o.y = o.t[2];
+      } else {
+        o.x += (o.t[0] - o.x) * e;
+        o.z += (o.t[1] - o.z) * e;
+        o.y += (o.t[2] - o.y) * e;
+      }
+    }
+    if (Q.k !== "army" && Q.k !== "deer") return;
+    const hit = (j) => {
+      if (Q.lk[j] > t) return;
+      Q.lk[j] = t + 0.7;
+      puff2(Q.o[j].x, Q.o[j].y + 1, Q.o[j].z, ["#fff", "#dff0ff", "#8fc7ff"], 16, 4);
+      if (net.guest) net.send({ e: "qh", j });
+      else qHit2(j);
+    };
+    Q.o.forEach((o, j) => {
+      for (const b of balls) if (b.l > 0 && !b.cos) {
+        const q = b.m.position;
+        if (Math.hypot(q.x - o.x, q.z - o.z) < 1.15 && q.y > o.y - 0.3 && q.y < o.y + 2.4) {
+          b.l = 0;
+          b.m.visible = false;
+          sfx("thud");
+          hit(j);
+        }
+      }
+      if (Q.k === "army" && !(Q.lk[j] > t) && Math.hypot(P.x - o.x, P.z - o.z) < 1.15 && P.y < o.y + 1.9 && P.y + 1.2 > o.y) {
+        if (pow.big > 0 || P.vy < -0.5 && P.y > o.y + 0.7) {
+          P.vy = 11;
+          P.dj = !!has.duck;
+          P.sq = -0.3;
+          sfx("boing");
+          hit(j);
+        } else knock2(P.x - o.x, P.z - o.z, "차가워! 눈덩이를 던지거나 밟자!");
+      }
+    });
+  }, qNet2 = function(m) {
+    if (!Array.isArray(m) || !QK[m[4]]) return;
+    const on = m[0] ? 1 : 0, i = num(m[2], -1, 9), was = Q.on, nw = on && (!was || Q.i !== i);
+    Q.done = m[1] ? 1 : 0;
+    Q.i = i;
+    Q.l = num(m[3], 0, 9);
+    Q.k = QK[m[4]];
+    Q.n = num(m[5], 0, 999);
+    Q.need = num(m[6], 1, 999);
+    if (nw) {
+      Q.o = [];
+      Q.lk = [];
+    }
+    if (Array.isArray(m[7]) && on) {
+      const L = m[7].slice(0, 12);
+      Q.o.length = Math.min(Q.o.length, L.length);
+      L.forEach((a, j) => {
+        var _a2, _b2;
+        if (!Array.isArray(a)) return;
+        const p = [num(a[0]), num(a[1]), num(a[2])], o = (_b2 = (_a2 = Q.o)[j]) != null ? _b2 : _a2[j] = { x: p[0], z: p[1], y: p[2] };
+        o.t = p;
+        o.s = a[3] ? 1 : 0;
+      });
+    }
+    Q.ca = Array.isArray(m[8]) ? m[8].slice(0, 6).map(String) : [];
+    Q.on = on;
+    if (nw) qSay2();
+    else if (was && !on && Q.n >= Q.need) qCheer2();
+  }, qMake2 = function() {
+    const G = () => grp(0, -50, 0), A = (n, f) => Array.from({ length: n }, f), glow = (c, o) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide });
+    const beam = (g, c) => {
+      const b = new T.Mesh(new T.CylinderGeometry(0.9, 0.9, 9, 20, 1, true), glow(c, 0.24));
+      b.position.y = 4.5;
+      g.add(b);
+      const q = new T.Mesh(new T.RingGeometry(1.1, 1.5, 28), glow(c, 0.85));
+      q.rotation.x = -PI / 2;
+      q.position.y = 0.06;
+      g.add(q);
+    };
+    const sp = new T.Shape();
+    for (let i = 0; i < 10; i++) {
+      const a = i * PI / 5 + PI / 2, l = i % 2 ? 0.28 : 0.62;
+      sp[i ? "lineTo" : "moveTo"](Math.cos(a) * l, Math.sin(a) * l);
+    }
+    const sg = new T.ExtrudeGeometry(sp, { depth: 0.18, bevelEnabled: false });
+    sg.translate(0, 0, -0.09);
+    const sm = new T.MeshLambertMaterial({ color: "#ffd21f", emissive: "#ffb400", emissiveIntensity: 0.55 });
+    const box = (p, y, k, c) => {
+      mesh(B(k, k * 0.8, k), c, 0, y, 0, p);
+      mesh(B(k * 1.04, k * 0.82, k * 0.2), "#fff3c4", 0, y, 0, p);
+      mesh(B(k * 0.2, k * 0.82, k * 1.04), "#fff3c4", 0, y, 0, p);
+    };
+    qm = {
+      star: A(8, () => {
+        const g = G();
+        g.s = new T.Mesh(sg, sm);
+        g.s.castShadow = true;
+        g.add(g.s);
+        const b = new T.Mesh(new T.CylinderGeometry(0.12, 0.5, 7, 12, 1, true), glow("#ffe46b", 0.3));
+        b.position.y = 4;
+        g.add(b);
+        return g;
+      }),
+      bell: A(4, () => {
+        const g = G();
+        beam(g, "#ffd84a");
+        g.b = grp(0, 2.3, 0, g);
+        const m = new T.MeshLambertMaterial({ color: "#f2b01e", emissive: "#ff9d00", emissiveIntensity: 0 });
+        g.mt = m;
+        mesh(C(0.28, 0.62, 0.85, 20), m, 0, -0.4, 0, g.b);
+        mesh(C(0.72, 0.72, 0.12, 20), m, 0, -0.84, 0, g.b);
+        mesh(S(0.16, 10), "#8a5a10", 0, -0.95, 0, g.b);
+        mesh(C(0.09, 0.09, 2.7, 8), "#8a5a3a", -1, 1.35, 0, g);
+        mesh(C(0.09, 0.09, 2.7, 8), "#8a5a3a", 1, 1.35, 0, g);
+        mesh(B(2.3, 0.16, 0.16), "#8a5a3a", 0, 2.65, 0, g);
+        return g;
+      }),
+      deer: A(1, () => {
+        const g = G(), c = "#b5763c";
+        mesh(B(0.62, 0.6, 1.15), c, 0, 0.95, 0, g);
+        mesh(B(0.36, 0.66, 0.36), c, 0, 1.4, 0.5, g);
+        mesh(B(0.46, 0.42, 0.62), c, 0, 1.8, 0.7, g);
+        const n = mesh(S(0.15, 12), new T.MeshLambertMaterial({ color: "#e5333f", emissive: "#e5333f", emissiveIntensity: 0.6 }), 0, 1.8, 1.08, g);
+        n.castShadow = false;
+        g.lg = [];
+        for (const x of [-1, 1]) {
+          for (const z of [-1, 1]) g.lg.push(mesh(B(0.15, 0.7, 0.15), "#8a552a", x * 0.2, 0.35, z * 0.42, g));
+          mesh(S(0.06, 8), "#22160c", x * 0.24, 1.9, 0.86, g);
+          mesh(C(0.04, 0.05, 0.6, 6), "#6b4220", x * 0.2, 2.26, 0.6, g).rotation.z = -x * 0.45;
+          mesh(C(0.03, 0.04, 0.34, 6), "#6b4220", x * 0.4, 2.32, 0.6, g).rotation.z = -x * 1.2;
+        }
+        mesh(S(0.16, 8), "#fff", 0, 1.12, -0.62, g);
+        return g;
+      }),
+      army: A(6, () => {
+        const g = G();
+        mesh(S(0.62, 14), "#fff", 0, 0.55, 0, g);
+        mesh(S(0.42, 14), "#fff", 0, 1.35, 0, g);
+        mesh(new T.ConeGeometry(0.08, 0.4, 8), "#f08a24", 0, 1.35, 0.5, g).rotation.x = PI / 2;
+        for (const x of [-1, 1]) mesh(S(0.06, 8), "#20252b", x * 0.16, 1.48, 0.36, g);
+        mesh(C(0.27, 0.27, 0.34, 14), "#e5333f", 0, 1.88, 0, g);
+        mesh(C(0.42, 0.42, 0.06, 14), "#e5333f", 0, 1.72, 0, g);
+        return g;
+      }),
+      gift: A(4, () => {
+        const g = G();
+        beam(g, "#ff7d86");
+        return g;
+      }),
+      pile: A(1, () => {
+        const g = G();
+        beam(g, "#7fe0a4");
+        for (const [x, z, y, k, c] of [[-0.5, 0, 0.36, 0.9, "#d92f3a"], [0.5, 0.2, 0.32, 0.8, "#2f7fe6"], [0, -0.1, 1, 0.7, "#17a06a"]]) {
+          const q = grp(x, 0, z, g);
+          box(q, y, k, c);
+        }
+        return g;
+      }),
+      car: A(4, () => {
+        const g = G();
+        box(g, 0, 0.7, "#d92f3a");
+        return g;
+      })
+    };
+  }, qDraw2 = function(d) {
+    const on = Q.on && mode === "play";
+    if (!on && !qm) return;
+    if (!qm) qMake2();
+    for (const k in qm) for (const g of qm[k]) g.visible = false;
+    if (!on) return;
+    if (Q.n > Q.pn) sfx("candy");
+    Q.pn = Q.n;
+    Q.o.forEach((o, j) => {
+      var _a2, _b2;
+      const g = qm[Q.k][j];
+      if (!g) return;
+      g.visible = true;
+      const y = o.y || 0;
+      if (Q.k === "star") {
+        if (g.ox !== o.x || g.oz !== o.z) {
+          g.ox = o.x;
+          g.oz = o.z;
+          g.dr = 1;
+          if (Q.n && !calm) puff2(P.x, P.y + 1, P.z, ["#ffd84a"], 0);
+        }
+        g.dr = Math.max(0, g.dr - d * 1.6);
+        g.position.set(o.x, y, o.z);
+        g.s.position.y = 1 + g.dr * g.dr * 9;
+        g.s.rotation.y = t * 2.6;
+      } else if (Q.k === "bell") {
+        g.position.set(o.x, y, o.z);
+        const s = o.s > 0;
+        g.b.rotation.z = s ? Math.sin(t * 14) * 0.4 : 0;
+        g.mt.emissiveIntensity = s ? 0.75 : 0;
+        if (s && !g.w) sfx("clang");
+        g.w = s;
+      } else if (Q.k === "gift") g.position.set(o.x, y, o.z);
+      else {
+        const dx = o.x - ((_a2 = g.px) != null ? _a2 : o.x), dz = o.z - ((_b2 = g.pz) != null ? _b2 : o.z);
+        if (Q.k === "army") g.rotation.y = Math.atan2(P.x - o.x, P.z - o.z);
+        else if (Math.hypot(dx, dz) > 4e-3) g.rotation.y += wrap(Math.atan2(dx, dz) - g.rotation.y) * Math.min(1, d * 10);
+        g.px = o.x;
+        g.pz = o.z;
+        g.position.set(o.x, y, o.z);
+        if (g.lg) g.lg.forEach((l, i) => l.rotation.x = o.s > 0 ? 0 : Math.sin(t * 16 + (i % 3 ? PI : 0)) * 0.7);
+        g.rotation.z = o.s > 0 ? Math.sin(t * 40) * 0.06 : 0;
+      }
+    });
+    if (Q.k === "gift") {
+      const p = qm.pile[0];
+      p.visible = true;
+      p.position.set(PILE[0], 0, PILE[1]);
+      let i = 0;
+      for (const id of Q.ca) {
+        const q = id === net.id ? P : peers.get(id), g = qm.car[i];
+        if (!q || !g) continue;
+        i++;
+        g.visible = true;
+        g.position.set(q.x, q.y + 2.5, q.z);
+        g.rotation.y = t;
+      }
+      const c = Q.ca.includes(net.id);
+      if (c && !Q.wc) {
+        say2("선물을 들었다! 빨간 빛이 나는 곳으로 가자", 3);
+        sfx("boing");
+      }
+      Q.wc = c;
+    }
   }, finish2 = function() {
     party = true;
     if (!net.on) save2();
@@ -2923,7 +3344,10 @@ else {
       label(g, "✕", (r[1] + r[2]) / 2 * s, (r[3] + r[4]) / 2 * s, 34, "#8a7a70");
     }
     if (boss.on) q(boss.x, boss.z, "#2f7fe6", "#fff", "!");
-    else if (count() === 5 && !party) q(CH[0], CH[1], "#e8a800", "#fff", "★");
+    else if (Q.on) {
+      for (const o of Q.o) q(o.x, o.z, Q.k === "bell" && o.s > 0 ? "#17a06a" : QC[Q.k], "#fff", QI[Q.k]);
+      if (Q.k === "gift") q(PILE[0], PILE[1], "#17a06a", "#fff", "선");
+    } else if (count() === 5 && !party && (!team() || boss.done)) q(CH[0], CH[1], "#e8a800", "#fff", "★");
     if (team() && pd.c <= 0) for (const p of PADS[pd.i]) {
       g.fillStyle = "#17a06a";
       g.fillRect(p[0] * s - 8, p[1] * s - 8, 16, 16);
@@ -2957,7 +3381,7 @@ else {
     g.fill();
     g.restore();
   }, draw2 = function(d) {
-    var _a2, _b2, _c2, _d, _e, _f, _g, _h, _i, _j;
+    var _a2, _b2, _c2, _d2, _e, _f, _g, _h, _i, _j;
     if (msgT > 0 && (msgT -= d) <= 0) $("msg").hidden = true;
     const st = mode === "start", en = mode === "end";
     if (en) {
@@ -3037,7 +3461,7 @@ else {
     pads.forEach((g, i) => g.b.position.y = pd.on[i] ? 0.1 : 0.2);
     for (const q of peers.values()) {
       const h2 = q.h, run2 = q.v > 0 && !en ? Math.min(1, q.v / 4) : 0, ph2 = Math.sin(t * 15) * run2, b = q.f & 1 ? 2.1 : 1;
-      q.b = ((_c2 = q.b) != null ? _c2 : 1) + (b - ((_d = q.b) != null ? _d : 1)) * Math.min(1, d * 6);
+      q.b = ((_c2 = q.b) != null ? _c2 : 1) + (b - ((_d2 = q.b) != null ? _d2 : 1)) * Math.min(1, d * 6);
       h2.position.set(q.x, q.y, q.z);
       h2.rotation.y = q.a;
       h2.i.scale.setScalar(q.b);
@@ -3087,7 +3511,7 @@ else {
       m.rotation.y = t * 1.6;
     });
     {
-      const a = Object.keys(pow).filter((k) => pow[k] > 0).map((k) => "".concat(PW[k][0], " ").concat(Math.ceil(pow[k]), "초")), _ = boss.on && a.unshift("대왕 눈사람 ".concat(Math.max(0, Math.ceil(boss.hp)), " / ").concat(boss.max)), q = mode === "play" ? a.join("|") : "";
+      const a = Object.keys(pow).filter((k) => pow[k] > 0).map((k) => "".concat(PW[k][0], " ").concat(Math.ceil(pow[k]), "초")), __ = Q.on && a.unshift("미션 ".concat(Q.i + 1, "/").concat(Q.l, " · ").concat(QN[Q.k], " ").concat(Q.n, " / ").concat(Q.need)), _ = boss.on && a.unshift("대왕 눈사람 ".concat(Math.max(0, Math.ceil(boss.hp)), " / ").concat(boss.max)), q = mode === "play" ? a.join("|") : "";
       if (q !== pwT) {
         pwT = q;
         $("pw").replaceChildren(...(q ? a : []).map((s) => {
@@ -3097,6 +3521,7 @@ else {
         }));
       }
     }
+    qDraw2(d);
     vac.position.set(vac.q.x, 0, vac.q.z);
     vac.rotation.y += wrap((vac.dir || 0) - vac.rotation.y) * Math.min(1, d * 5);
     fanB.rotation.z = t * 9;
@@ -3274,7 +3699,7 @@ else {
     requestAnimationFrame(frame2);
     hot == null ? void 0 : hot.snapshot(() => ({ on: mode === "play", s: state(), x: P.x, y: P.y, z: P.z }));
   };
-  var size = size2, fit = fit2, tex = tex2, bx = bx2, seen_ = seen_2, wall = wall2, hang = hang2, paper3 = paper32, sign = sign2, eyes = eyes2, avatar = avatar2, setChar = setChar2, build = build2, newLayout = newLayout2, reset = reset2, save = save2, load = load2, say = say2, puff = puff2, hud = hud2, tone = tone2, audio = audio2, music = music2, pad = pad2, knock = knock2, friend = friend2, peerStep = peerStep2, step = step2, power = power2, toss = toss2, gift = gift2, balls_ = balls_2, moveItem = moveItem2, hitMon = hitMon2, hitGlue = hitGlue2, tag = tag2, emote = emote2, sendEm = sendEm2, upPeer = upPeer2, dropPeer = dropPeer2, badge = badge2, hostGot = hostGot2, guestGot = guestGot2, eaten = eaten2, ball = ball2, leave = leave2, tick_ = tick_2, awake = awake2, start_ = start_2, busy = busy2, mq = mq2, rcon = rcon2, hostRelay = hostRelay2, joinRelay = joinRelay2, makeRoom = makeRoom2, joinRoom = joinRoom2, chars = chars2, both = both2, hitBoss = hitBoss2, bossEnd = bossEnd2, bossSay = bossSay2, coop = coop2, bump = bump2, finish = finish2, map = map2, draw = draw2, hatUI = hatUI2, show = show2, go = go2, more = more2, frame = frame2, boot = boot2;
+  var size = size2, fit = fit2, tex = tex2, bx = bx2, seen_ = seen_2, wall = wall2, hang = hang2, paper3 = paper32, sign = sign2, eyes = eyes2, avatar = avatar2, setChar = setChar2, build = build2, newLayout = newLayout2, reset = reset2, save = save2, load = load2, say = say2, puff = puff2, hud = hud2, tone = tone2, audio = audio2, music = music2, pad = pad2, knock = knock2, friend = friend2, peerStep = peerStep2, step = step2, power = power2, toss = toss2, gift = gift2, balls_ = balls_2, moveItem = moveItem2, hitMon = hitMon2, hitGlue = hitGlue2, tag = tag2, emote = emote2, sendEm = sendEm2, upPeer = upPeer2, dropPeer = dropPeer2, badge = badge2, hostGot = hostGot2, guestGot = guestGot2, eaten = eaten2, ball = ball2, leave = leave2, tick_ = tick_2, awake = awake2, start_ = start_2, busy = busy2, mq = mq2, rcon = rcon2, hostRelay = hostRelay2, joinRelay = joinRelay2, makeRoom = makeRoom2, joinRoom = joinRoom2, chars = chars2, both = both2, hitBoss = hitBoss2, bossEnd = bossEnd2, bossSay = bossSay2, coop = coop2, bump = bump2, qSpot = qSpot2, qArea = qArea2, qSay = qSay2, qCheer = qCheer2, qBegin = qBegin2, qHost = qHost2, qHit = qHit2, qLocal = qLocal2, qNet = qNet2, qMake = qMake2, qDraw = qDraw2, finish = finish2, map = map2, draw = draw2, hatUI = hatUI2, show = show2, go = go2, more = more2, frame = frame2, boot = boot2;
   const NAME = { duck: "노란 친구", blue: "파란 친구", tail: "번개꼬리", bunny: "뿔토끼", flower: "파랑꽃" };
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, T = THREE, PI = Math.PI, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const ren = new T.WebGLRenderer({ canvas: $("c"), antialias: true, powerPreference: "high-performance" });
@@ -3625,7 +4050,7 @@ else {
   })), h: FR.filter((k) => has[k]).map((k) => [k, own[k]]), w: IK.map((k) => wait[k] > 0 ? 1 : 0), it: lay.it, gf: gb.map((b) => b.on ? 1 : 0), gl: glue.hp, sc: scs.map((s) => {
     var _a2;
     return [s.flat > 0 ? 1 : 0, (_a2 = s.ph) != null ? _a2 : s.p];
-  }), p: party ? 1 : 0, pd: [pd.i, pd.c > 0 ? 1 : 0, ...pd.on], bs: [boss.on, boss.done, boss.x, boss.y, boss.z, boss.hp, boss.max], ps: [mine(), ...[...peers].map(([id, q]) => ({ id, n: q.n, c: q.c, h: q.hat, x: q.tx, y: q.ty, z: q.tz, a: q.ta, v: q.v, f: q.f, em: [q.ek || 1, q.em] }))] });
+  }), p: party ? 1 : 0, pd: [pd.i, pd.c > 0 ? 1 : 0, ...pd.on], bs: [boss.on, boss.done, boss.x, boss.y, boss.z, boss.hp, boss.max], q: qSnap(), ps: [mine(), ...[...peers].map(([id, q]) => ({ id, n: q.n, c: q.c, h: q.hat, x: q.tx, y: q.ty, z: q.tz, a: q.ta, v: q.v, f: q.f, em: [q.ek || 1, q.em] }))] });
   const fail = (s) => {
     $("merr").textContent = s;
     leave2();
@@ -3705,6 +4130,17 @@ else {
   const PADS = [[[24.2, 13], [30.4, 17.6]], [[45, 21.6], [45.5, 32.5]], [[24, 21.6], [28.6, 25.4]], [[49.5, 6], [48.5, 14.5]], [[2.6, 17], [13.5, 9]]];
   let pd = { i: 0, c: 0, on: [0, 0] }, boss = { on: 0, done: 0, x: 28, y: 0, z: 10, vy: 0, hp: 0, max: 1, inv: 0 };
   const team = () => net.on && peers.size > 0;
+  const QK = ["star", "bell", "deer", "army", "gift"], QN = { star: "별똥별 모으기", bell: "다 같이 종 울리기", deer: "꼬마 사슴 잡기", army: "꼬마 눈사람 부대", gift: "선물 배달" }, QC = { star: "#e8a800", bell: "#d98a00", deer: "#a5642e", army: "#2f7fe6", gift: "#d92f3a" }, QI = { star: "별", bell: "종", deer: "사", army: "눈", gift: "빛" }, QT = { star: (n) => "별똥별이 떨어진다! 흩어져서 별 ".concat(n, "개를 모으자"), bell: (n) => "한 사람이 종 하나씩! 모두 동시에 종 앞에 서자 (".concat(n, "번)"), deer: (n) => "장난꾸러기 꼬마 사슴을 ".concat(n, "번 잡자! 눈덩이를 맞히면 멈춰"), army: (n) => "꼬마 눈사람 부대다! 눈덩이로 맞히거나 밟아서 ".concat(n, "명을 물리치자"), gift: (n) => "거실의 선물 더미에서 선물을 들고 빛나는 곳에 ".concat(n, "개 배달하자") };
+  const PILE = [26, 7.6], newQ = () => ({ on: 0, done: 0, i: -1, l: 0, k: "star", n: 0, pn: 0, need: 1, cd: 0, o: [], ca: [], lk: [], ls: null });
+  let Q = newQ(), qlen = 1;
+  try {
+    qlen = +((_b = localStorage.getItem("bora-len")) != null ? _b : 1);
+    if (![0, 1, 2].includes(qlen)) qlen = 1;
+  } catch (e) {
+  }
+  const qPut = (o, p) => Object.assign(o, { x: p[0], z: p[1], y: p[2], s: 0, c: 0.5, e: 14 + Math.random() * 8 });
+  const r1 = (v) => Math.round(v * 10) / 10, qSnap = () => [Q.on, Q.done, Q.i, Q.l, QK.indexOf(Q.k), Q.n, Q.need, Q.on ? Q.o.map((o) => [r1(o.x), r1(o.z), r1(o.y), o.s > 0 ? 1 : 0]) : [], Q.ca];
+  let qm = null;
   let endT = 0, book = [];
   try {
     book = JSON.parse(localStorage.getItem("bora-book")) || [];
@@ -3763,8 +4199,8 @@ else {
     if (ac) document.hidden ? ac.suspend() : ac.resume();
   });
   let last = 0, acc = 0;
-  const hot = (_b = window.claude) == null ? void 0 : _b.hot;
-  const ready = Promise.race([((_c = document.fonts) == null ? void 0 : _c.load) ? document.fonts.load("40px Jua", "도라지배즙쌀국수딱풀") : 0, new Promise((r) => setTimeout(r, 2500))]).catch(() => {
+  const hot = (_c = window.claude) == null ? void 0 : _c.hot;
+  const ready = Promise.race([((_d = document.fonts) == null ? void 0 : _d.load) ? document.fonts.load("40px Jua", "도라지배즙쌀국수딱풀") : 0, new Promise((r) => setTimeout(r, 2500))]).catch(() => {
   });
   ready.then(() => (hot == null ? void 0 : hot.ready) ? hot.ready(boot2) : boot2(hot == null ? void 0 : hot.data));
   window.game = { get P() {
@@ -3781,9 +4217,9 @@ else {
     return yaw;
   }, set yaw(v) {
     yaw = v;
-  }, solids, I, jump, step: step2, draw: draw2, go: go2, mon: () => mon, vac: () => vac, ROOMS, CS, ARE, BLS, GLS, CHS, ITS, IK, lay: () => lay, pow: () => pow, net, boss: () => boss, pd: () => pd, PADS, peers, own: () => own, sendEm: sendEm2, toss: toss2, gb, balls, got: () => gotC.size, cam, camP, lid: () => lid, scs: () => scs, cane: () => cane, ren };
+  }, solids, I, jump, step: step2, draw: draw2, go: go2, mon: () => mon, vac: () => vac, ROOMS, CS, ARE, BLS, GLS, CHS, ITS, IK, lay: () => lay, pow: () => pow, net, boss: () => boss, Q: () => Q, PILE, setLen: (v) => qlen = v, pd: () => pd, PADS, peers, own: () => own, sendEm: sendEm2, toss: toss2, gb, balls, got: () => gotC.size, cam, camP, lid: () => lid, scs: () => scs, cane: () => cane, ren };
 }
-</script><script>const BUILD = "4.2";
+</script><script>const BUILD = "5.0";
 (async () => {
   try {
     const v = (await (await fetch("version.txt?" + Date.now(), { cache: "no-store" })).text()).trim();
