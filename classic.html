@@ -235,13 +235,18 @@ const $ = (i) => document.getElementById(i);
 if (!window.THREE) $("intro").textContent = "게임을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.";
 else {
   let size2 = function() {
-    const w = innerWidth, h = innerHeight;
+    const e = ren.domElement, w = e.clientWidth || innerWidth, h = e.clientHeight || innerHeight;
+    sw_ = w;
+    sh_ = h;
     ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
     ren.setSize(w, h, false);
     cam.aspect = w / h;
     port = h > w;
     cam.fov = port ? 72 : 55;
     cam.updateProjectionMatrix();
+  }, fit2 = function() {
+    const e = ren.domElement;
+    if (e.clientWidth && (e.clientWidth !== sw_ || e.clientHeight !== sh_)) size2();
   }, tex2 = function(w, h, fn, rx, ry) {
     const c = document.createElement("canvas");
     c.width = w;
@@ -1301,7 +1306,7 @@ else {
     sun.target.position.set(P.x * 0.3, P.y, -P.s - (phase ? -3 : 3));
     const n = mode === "play" ? "".concat(phase ? "별" : "사탕", " ").concat(items.filter((i) => !!i.star === !!phase && !i.m.visible).length, " / ").concat(phase ? ss.length : cs.length) : "";
     if ($("cnt").textContent !== n) $("cnt").textContent = n;
-    ren.render(sc, cam);
+    fit2(), ren.render(sc, cam);
   }, go2 = function() {
     who = $("who").value.trim();
     try {
@@ -1365,7 +1370,7 @@ else {
     requestAnimationFrame(frame2);
     hot == null ? void 0 : hot.snapshot(() => ({ on: mode === "play", phase, cp, p: paper.ok, b: blue.ok }));
   };
-  var size = size2, tex = tex2, eyes = eyes2, sign = sign2, build = build2, makeItems = makeItems2, reset = reset2, say = say2, puff = puff2, tone = tone2, audio = audio2, music = music2, pad = pad2, respawn = respawn2, knock = knock2, step = step2, bump = bump2, join = join2, joinBlue = joinBlue2, finish = finish2, draw = draw2, go = go2, frame = frame2, boot = boot2;
+  var size = size2, fit = fit2, tex = tex2, eyes = eyes2, sign = sign2, build = build2, makeItems = makeItems2, reset = reset2, say = say2, puff = puff2, tone = tone2, audio = audio2, music = music2, pad = pad2, respawn = respawn2, knock = knock2, step = step2, bump = bump2, join = join2, joinBlue = joinBlue2, finish = finish2, draw = draw2, go = go2, frame = frame2, boot = boot2;
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, T = THREE, PI = Math.PI;
   const ren = new T.WebGLRenderer({ canvas: $("c"), antialias: true, powerPreference: "high-performance" });
   ren.outputEncoding = T.sRGBEncoding;
@@ -1386,7 +1391,16 @@ else {
   const ig = new T.Group();
   sc.add(ig);
   let port = true;
-  addEventListener("resize", size2);
+  let sw_ = 0, sh_ = 0;
+  for (const e of ["resize", "orientationchange", "pageshow"]) addEventListener(e, () => {
+    fit2();
+    setTimeout(fit2, 300);
+  });
+  addEventListener("focusout", () => setTimeout(() => {
+    scrollTo(0, 0);
+    document.documentElement.scrollTop = document.body.scrollTop = 0;
+    fit2();
+  }, 80));
   size2();
   const M = (c, o) => new T.MeshLambertMaterial({ color: c, ...o });
   const mesh = (geo, m, x = 0, y = 0, s = 0, p = sc) => {

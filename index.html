@@ -512,6 +512,7 @@ addEventListener('error',function(e){if(e.target&&e.target.src)s('파일 '+e.tar
 <script>var _a, _b, _c;
 const $ = (i) => document.getElementById(i);
 const LOG = [
+  ["4.2", "2026년 12월 26일", "화면 맞추기", ["아이패드를 돌리거나 이름을 적은 뒤에도 화면이 찌그러지지 않아요", "새 버전이 나오면 저절로 바뀌어요"]],
   ["4.1", "2026년 12월 26일", "더 잘 만나기", ["와이파이가 서로 달라도 방에 들어갈 수 있게 길을 하나 더 만들었어요", "오래된 기기에서도 열려요"]],
   ["4.0", "2026년 12월 26일", "다 같이 하기", ["기기 네 대까지 방 번호로 만날 수 있어요", "캐릭터 네 가지와 이름표가 생겼어요", "대왕 눈사람이 가진 열쇠를 힘을 합쳐 되찾아요", "발판 두 개를 동시에 밟으면 모두 능력을 얻어요", "친구 머리를 밟으면 높이 뛰어요", "안녕과 하트로 인사하고 눈싸움도 할 수 있어요"]],
   ["3.0", "2026년 12월 26일", "보물찾기 대작전", ["할 때마다 친구, 아이템, 보물상자 위치가 바뀌어요", "종이 친구 셋을 이기면 친구가 되어 따라다녀요", "번개 슈퍼 점프, 번개 달리기, 거인 변신, 모래시계가 생겼어요", "눈덩이를 던져 몬스터를 얼릴 수 있어요", "깜짝 선물상자와 보물 여섯 가지, 보물 모자가 생겼어요", "깰 때마다 단계가 올라가요"]],
@@ -553,13 +554,18 @@ $("oldx").onclick = () => {
 if (!window.THREE) $("intro").textContent = "게임을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.";
 else {
   let size2 = function() {
-    const w = innerWidth, h = innerHeight;
+    const e = ren.domElement, w = e.clientWidth || innerWidth, h = e.clientHeight || innerHeight;
+    sw_ = w;
+    sh_ = h;
     ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
     ren.setSize(w, h, false);
     cam.aspect = w / h;
     port = h > w;
     cam.fov = port ? 70 : 54;
     cam.updateProjectionMatrix();
+  }, fit2 = function() {
+    const e = ren.domElement;
+    if (e.clientWidth && (e.clientWidth !== sw_ || e.clientHeight !== sh_)) size2();
   }, tex2 = function(w, h, fn, rx, ry) {
     const c = document.createElement("canvas");
     c.width = w;
@@ -3183,7 +3189,7 @@ else {
       mt = 0.12;
       map2();
     }
-    ren.render(sc, cam);
+    fit2(), ren.render(sc, cam);
   }, hatUI2 = function() {
     const e = $("hats");
     e.hidden = !book.length;
@@ -3268,7 +3274,7 @@ else {
     requestAnimationFrame(frame2);
     hot == null ? void 0 : hot.snapshot(() => ({ on: mode === "play", s: state(), x: P.x, y: P.y, z: P.z }));
   };
-  var size = size2, tex = tex2, bx = bx2, seen_ = seen_2, wall = wall2, hang = hang2, paper3 = paper32, sign = sign2, eyes = eyes2, avatar = avatar2, setChar = setChar2, build = build2, newLayout = newLayout2, reset = reset2, save = save2, load = load2, say = say2, puff = puff2, hud = hud2, tone = tone2, audio = audio2, music = music2, pad = pad2, knock = knock2, friend = friend2, peerStep = peerStep2, step = step2, power = power2, toss = toss2, gift = gift2, balls_ = balls_2, moveItem = moveItem2, hitMon = hitMon2, hitGlue = hitGlue2, tag = tag2, emote = emote2, sendEm = sendEm2, upPeer = upPeer2, dropPeer = dropPeer2, badge = badge2, hostGot = hostGot2, guestGot = guestGot2, eaten = eaten2, ball = ball2, leave = leave2, tick_ = tick_2, awake = awake2, start_ = start_2, busy = busy2, mq = mq2, rcon = rcon2, hostRelay = hostRelay2, joinRelay = joinRelay2, makeRoom = makeRoom2, joinRoom = joinRoom2, chars = chars2, both = both2, hitBoss = hitBoss2, bossEnd = bossEnd2, bossSay = bossSay2, coop = coop2, bump = bump2, finish = finish2, map = map2, draw = draw2, hatUI = hatUI2, show = show2, go = go2, more = more2, frame = frame2, boot = boot2;
+  var size = size2, fit = fit2, tex = tex2, bx = bx2, seen_ = seen_2, wall = wall2, hang = hang2, paper3 = paper32, sign = sign2, eyes = eyes2, avatar = avatar2, setChar = setChar2, build = build2, newLayout = newLayout2, reset = reset2, save = save2, load = load2, say = say2, puff = puff2, hud = hud2, tone = tone2, audio = audio2, music = music2, pad = pad2, knock = knock2, friend = friend2, peerStep = peerStep2, step = step2, power = power2, toss = toss2, gift = gift2, balls_ = balls_2, moveItem = moveItem2, hitMon = hitMon2, hitGlue = hitGlue2, tag = tag2, emote = emote2, sendEm = sendEm2, upPeer = upPeer2, dropPeer = dropPeer2, badge = badge2, hostGot = hostGot2, guestGot = guestGot2, eaten = eaten2, ball = ball2, leave = leave2, tick_ = tick_2, awake = awake2, start_ = start_2, busy = busy2, mq = mq2, rcon = rcon2, hostRelay = hostRelay2, joinRelay = joinRelay2, makeRoom = makeRoom2, joinRoom = joinRoom2, chars = chars2, both = both2, hitBoss = hitBoss2, bossEnd = bossEnd2, bossSay = bossSay2, coop = coop2, bump = bump2, finish = finish2, map = map2, draw = draw2, hatUI = hatUI2, show = show2, go = go2, more = more2, frame = frame2, boot = boot2;
   const NAME = { duck: "노란 친구", blue: "파란 친구", tail: "번개꼬리", bunny: "뿔토끼", flower: "파랑꽃" };
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, T = THREE, PI = Math.PI, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const ren = new T.WebGLRenderer({ canvas: $("c"), antialias: true, powerPreference: "high-performance" });
@@ -3288,7 +3294,16 @@ else {
   sun.shadow.normalBias = 0.04;
   sc.add(sun, sun.target);
   let port = true;
-  addEventListener("resize", size2);
+  let sw_ = 0, sh_ = 0;
+  for (const e of ["resize", "orientationchange", "pageshow"]) addEventListener(e, () => {
+    fit2();
+    setTimeout(fit2, 300);
+  });
+  addEventListener("focusout", () => setTimeout(() => {
+    scrollTo(0, 0);
+    document.documentElement.scrollTop = document.body.scrollTop = 0;
+    fit2();
+  }, 80));
   size2();
   const M = (c, o) => new T.MeshLambertMaterial({ color: c, ...o }), mc = {}, MC = (c) => {
     var _a2;
@@ -3768,4 +3783,16 @@ else {
     yaw = v;
   }, solids, I, jump, step: step2, draw: draw2, go: go2, mon: () => mon, vac: () => vac, ROOMS, CS, ARE, BLS, GLS, CHS, ITS, IK, lay: () => lay, pow: () => pow, net, boss: () => boss, pd: () => pd, PADS, peers, own: () => own, sendEm: sendEm2, toss: toss2, gb, balls, got: () => gotC.size, cam, camP, lid: () => lid, scs: () => scs, cane: () => cane, ren };
 }
+</script><script>const BUILD = "4.2";
+(async () => {
+  try {
+    const v = (await (await fetch("version.txt?" + Date.now(), { cache: "no-store" })).text()).trim();
+    if (!/^[\d.]{1,8}$/.test(v) || v === BUILD || sessionStorage.getItem("bora-up") === v) return;
+    sessionStorage.setItem("bora-up", v);
+    await fetch(location.pathname, { cache: "reload" });
+    const g = window.game;
+    if (!g || g.mode !== "play" && !g.net.on) location.reload();
+  } catch (e) {
+  }
+})();
 </script></body></html>
